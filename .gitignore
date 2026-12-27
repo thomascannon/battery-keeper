@@ -1,0 +1,16 @@
+# Real secrets (WiFi, API key, BMS MAC) - only the .example is committed
+secrets.yaml
+**/secrets.yaml
+
+# ESPHome build output
+.esphome/
+**/.esphome/
+
+# Firmware images and backups (stock Sonoff dump etc.)
+*.bin
+*.elf
+
+# Editor / OS clutter
+.DS_Store
+.vscode/
+*.swp
