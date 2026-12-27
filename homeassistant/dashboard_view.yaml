@@ -1,0 +1,121 @@
+# Home Assistant dashboard view for the battery keeper.
+# Add a view to a dashboard, then view menu > Edit in YAML, and paste this.
+title: Battery
+path: battery
+icon: mdi:battery-charging-60
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Status
+      - type: gauge
+        entity: sensor.battery_keeper_state_of_charge
+        name: State of charge
+        min: 0
+        max: 100
+        needle: true
+        segments:
+          - from: 0
+            color: "#db4437"
+          - from: 30
+            color: "#ffa600"
+          - from: 40
+            color: "#43a047"
+          - from: 60
+            color: "#ffa600"
+          - from: 75
+            color: "#db4437"
+        grid_options:
+          columns: 12
+      - type: tile
+        entity: sensor.battery_keeper_controller_status
+        name: Controller
+        icon: mdi:state-machine
+        grid_options:
+          columns: 12
+      - type: tile
+        entity: binary_sensor.battery_keeper_charger_on
+        name: Charger
+      - type: tile
+        entity: binary_sensor.battery_keeper_bms_online
+        name: BMS link
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Battery
+      - type: tile
+        entity: sensor.battery_keeper_total_voltage
+        name: Voltage
+      - type: tile
+        entity: sensor.battery_keeper_current
+        name: Current
+      - type: tile
+        entity: sensor.battery_keeper_temperature_1
+        name: Temperature
+      - type: tile
+        entity: sensor.battery_keeper_delta_cell_voltage
+        name: Cell spread
+      - type: tile
+        entity: sensor.battery_keeper_min_cell_voltage
+        name: Lowest cell
+      - type: tile
+        entity: sensor.battery_keeper_max_cell_voltage
+        name: Highest cell
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Settings
+      - type: tile
+        entity: switch.battery_keeper_charging_enabled
+        name: Charging enabled
+        grid_options:
+          columns: 12
+      - type: tile
+        entity: number.battery_keeper_soc_start
+        name: Start at
+        features:
+          - type: numeric-input
+            style: buttons
+      - type: tile
+        entity: number.battery_keeper_soc_stop
+        name: Stop at
+        features:
+          - type: numeric-input
+            style: buttons
+      - type: tile
+        entity: button.battery_keeper_clear_lockout
+        name: Clear lockout
+        icon: mdi:lock-reset
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.battery_keeper_clear_lockout
+      - type: tile
+        entity: sensor.battery_keeper_charging_cycles
+        name: Cycles
+      - type: tile
+        entity: sensor.battery_keeper_wifi_signal
+        name: WiFi
+      - type: tile
+        entity: sensor.battery_keeper_uptime
+        name: Uptime
+
+  - type: grid
+    column_span: 3
+    cards:
+      - type: heading
+        heading: Last 7 days
+      - type: history-graph
+        hours_to_show: 168
+        grid_options:
+          columns: 12
+        entities:
+          - entity: sensor.battery_keeper_state_of_charge
+            name: SOC
+          - entity: binary_sensor.battery_keeper_charger_on
+            name: Charger
