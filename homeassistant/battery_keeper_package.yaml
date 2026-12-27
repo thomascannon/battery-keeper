@@ -1,0 +1,62 @@
+# ha_battery_keeper_package.yaml
+# -----------------------------------------------------------------------------
+# Home Assistant alerts for the battery keeper (ESPHome over Tailscale).
+#
+# Install as a package:
+#   1. In configuration.yaml make sure you have:
+#        homeassistant:
+#          packages: !include_dir_named packages
+#   2. Save this file as  config/packages/battery_keeper.yaml
+#   3. Replace notify.mobile_app_YOUR_PHONE with your phone's notify action
+#   4. Check the entity IDs below match yours (Settings > Devices >
+#      Battery keeper). They assume the ESPHome device name "battery-keeper"
+#      and friendly name "Battery keeper".
+#   5. Restart Home Assistant or reload Automations.
+# -----------------------------------------------------------------------------
+
+automation:
+  - alias: "Battery keeper - alerts"
+    id: battery_keeper_alerts
+    mode: queued
+    triggers:
+      - trigger: state
+        id: offline
+        entity_id: sensor.battery_keeper_state_of_charge
+        to: "unavailable"
+        for: "01:00:00"
+      - trigger: numeric_state
+        id: low_soc
+        entity_id: sensor.battery_keeper_state_of_charge
+        below: 30
+      - trigger: numeric_state
+        id: high_soc
+        entity_id: sensor.battery_keeper_state_of_charge
+        above: 75
+      - trigger: state
+        id: status
+        entity_id: sensor.battery_keeper_controller_status
+        to:
+          - "BMS protection active"
+          - "charge took too long"
+          - "charger not charging"
+          - "no fresh BMS data"
+        for: "00:30:00"
+      - trigger: state
+        id: bms_offline
+        entity_id: binary_sensor.battery_keeper_bms_online
+        to: "off"
+        for: "01:00:00"
+    actions:
+      - action: notify.mobile_app_YOUR_PHONE
+        data:
+          title: "Storage battery"
+          message: >
+            {% set msgs = {
+              'offline': 'Battery keeper unreachable for over an hour (power, WiFi, Pi or Tailscale).',
+              'low_soc': 'SOC is below 30% - charging may not be working.',
+              'high_soc': 'SOC is above 75% - charger may be stuck on.',
+              'status': 'Controller status: ' ~ states('sensor.battery_keeper_controller_status'),
+              'bms_offline': 'Battery keeper is online but cannot reach the BMS over Bluetooth.'
+            } %}
+            {{ msgs[trigger.id] }}
+            (SOC {{ states('sensor.battery_keeper_state_of_charge') }}%)
